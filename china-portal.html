@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Discovering China — Portal</title>
+
+  <!-- Fonts (Playfair Display used as a close, elegant serif match for Britannica-style typography) -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lora:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent: #0B3D91; /* formal deep navy */
+      --muted: #6b7280;  /* soft gray */
+      --bg: #f6f8fb;     /* page background */
+      --card:#ffffff;
+      --text:#111827;
+      --soft-shadow: 0 12px 30px rgba(10, 14, 30, 0.08);
+      --radius:14px;
+    }
+
+    /* Base */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      /* APPLY THE ELEGANT SANS/SERIF (Playfair Display) TO EVERYTHING */
+      font-family: "Playfair Display", "Source Sans 3", system-ui, Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.6;
+      padding:0;
+    }
+    a{color:inherit;text-decoration:none}
+    img{display:block;max-width:100%;height:auto}
+
+    /* AUTH (LOGIN) */
+    .auth-wrap{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      position:relative;
+      overflow:hidden;
+      background-image: url('https://images.unsplash.com/photo-1505765052452-2f4b92e8da28?auto=format&fit=crop&w=1600&q=60');
+      background-size:cover;
+      background-position:center;
+    }
+    /* soft overlay to make the card readable */
+    .auth-wrap::after{
+      content:"";
+      position:absolute; inset:0;
+      background:linear-gradient(to bottom right, rgba(255,255,255,0.7), rgba(246,248,251,0.7));
+      pointer-events:none;
+    }
+
+    .auth-card{
+      width:420px;
+      background:var(--card);
+      border-radius:18px;
+      padding:28px;
+      box-shadow:var(--soft-shadow);
+      position:relative;
+      z-index:2;
+      border:1px solid rgba(11,61,145,0.06);
+    }
+    .auth-card h2{
+      font-family: "Lora", serif;
+      font-weight:700;
+      color:var(--accent);
+      margin-bottom:14px;
+      text-align:center;
+      font-size:22px;
+    }
+    .auth-card label{display:block;color:var(--muted);font-size:13px;margin-top:12px}
+    .auth-card input{
+      width:100%;padding:12px;border-radius:10px;border:1px solid #e6e9ef;background:#fff;color:var(--text);
+      margin-top:8px;font-size:15px;
+    }
+    .auth-card .primary{
+      display:block;margin:18px auto 0;background:var(--accent);color:#fff;border:none;padding:12px 22px;border-radius:10px;font-weight:600;cursor:pointer;font-size:15px;
+      box-shadow: 0 8px 20px rgba(11,61,145,0.08);
+    }
+    .auth-card .toggle{margin-top:12px;text-align:center;color:var(--muted);cursor:pointer;font-size:14px}
+    .auth-hint{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
+
+    /* PORTAL LAYOUT */
+    #portal{display:none;min-height:100vh}
+    header.site-header{
+      display:flex;align-items:center;justify-content:space-between;padding:18px 40px;
+      background:linear-gradient(180deg, #ffffff, #ffffff);
+      border-bottom:1px solid rgba(15,23,42,0.04);
+      position:sticky;top:0;z-index:50;
+    }
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand .logo{
+      width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#1a56c4);
+      display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:18px;
+      box-shadow:0 8px 24px rgba(11,61,145,0.06);
+    }
+    .brand h4{font-family:"Lora",serif;color:var(--accent);font-size:18px;line-height:1}
+    nav.main-nav{display:flex;gap:20px;align-items:center}
+    nav.main-nav a{color:var(--muted);padding:6px 10px;border-radius:8px;font-weight:600}
+    nav.main-nav a:hover, nav.main-nav a.active{color:var(--accent);text-decoration:underline}
+    .header-right{display:flex;align-items:center;gap:12px}
+    .logout-btn{background:transparent;border:1px solid rgba(11,61,145,0.08);color:var(--accent);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+    .user-mini{display:flex;align-items:center;gap:12px;color:var(--muted)}
+    .user-mini .avatar{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#1a56c4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+
+    main{max-width:1180px;margin:28px auto;padding:0 20px}
+
+    /* HERO */
+    .hero{
+      background-image:url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1800&q=60');
+      background-size:cover;background-position:center;border-radius:14px;padding:72px 36px;color:var(--text);
+      display:flex;flex-direction:column;gap:12px;box-shadow:var(--soft-shadow);
+      position:relative; overflow:hidden;
+    }
+    /* light overlay to soften background */
+    .hero::before{
+      content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,0.86), rgba(255,255,255,0.78));
+    }
+    .hero > *{position:relative;z-index:2}
+    .hero h2{font-family:"Lora",serif;color:var(--accent);font-size:30px;line-height:1.05}
+    .hero p{color:var(--text);max-width:900px;font-size:15px;text-align:justify;}
+    .hero .tagline{font-style:italic;color:var(--muted);margin-top:6px}
+
+    /* SECTION (article-like white boxes) */
+    section.card-section{
+      margin-top:28px;background:var(--card);border-radius:12px;padding:22px;border:1px solid rgba(15,23,42,0.04);
+      box-shadow: 0 8px 24px rgba(10, 14, 30, 0.04);
+    }
+
+    /* profile / connections as article rows */
+    .article-row{
+      display:flex;gap:20px;align-items:center;padding:18px;border-radius:10px;margin-bottom:18px;
+      background:linear-gradient(180deg, #fff, #fbfdff);
+      border:1px solid rgba(11,61,145,0.03);
+    }
+    .article-row .text{
+      flex:1;padding-right:12px;
+    }
+    .article-row h3{font-family:"Lora",serif;color:var(--accent);margin-bottom:8px;font-size:18px}
+    .article-row p{color:var(--text);font-size:14px;text-align:justify;margin:0}
+    .article-row .meta{margin-top:8px;color:var(--muted);font-size:13px;text-align:justify;}
+
+    .article-row .media{
+      width:44%;
+      max-width:420px;
+      border-radius:10px;overflow:hidden;flex-shrink:0;
+      box-shadow: 0 10px 30px rgba(10,14,30,0.04);
+    }
+    .article-row .media img{width:100%;height:220px;object-fit:cover;display:block;transition:transform .25s ease}
+
+    /* remove small "read more" buttons: not included */
+
+    /* TOURIST SPOTS - full width images, clickable */
+    .landmark{
+      margin:18px 0;border-radius:12px;overflow:hidden;background:#fff;border:1px solid rgba(15,23,42,0.03);
+      box-shadow: 0 12px 30px rgba(10,14,30,0.04);
+    }
+    .landmark img{width:100%;height:480px;object-fit:cover;display:block;cursor:pointer;transition:transform .35s ease, filter .35s ease}
+    .landmark .caption{padding:14px;color:var(--text);font-size:15px;text-align:justify;background:#fff}
+
+    /* CITIES grid with big full images */
+    .cities-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      gap:16px;margin-top:12px;
+    }
+    .city-card{
+      border-radius:12px;overflow:hidden;background:#fff;border:1px solid rgba(15,23,42,0.03);
+      box-shadow: 0 8px 20px rgba(10,14,30,0.04);
+      display:flex;flex-direction:column;cursor:pointer;transition:transform .25s ease;
+    }
+    .city-card:hover{transform:translateY(-6px)}
+    .city-card .city-img{width:100%;height:220px;object-fit:cover}
+    .city-card .city-body{padding:12px}
+    .city-card h4{font-family:"Lora",serif;color:var(--accent);margin-bottom:6px}
+    .city-card p{color:var(--muted);font-size:13px;text-align:justify;margin:0}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.5);display:none;align-items:center;justify-content:center;z-index:300}
+    .modal{background:#fff;border-radius:12px;padding:20px;max-width:940px;width:94%;box-shadow:var(--soft-shadow);color:var(--text);display:flex;gap:18px;align-items:flex-start}
+    .modal .modal-img{width:42%;max-width:420px;overflow:hidden;border-radius:8px}
+    .modal .modal-img img{width:100%;height:100%;object-fit:cover}
+    .modal .modal-text{flex:1}
+    .modal .modal-text h3{font-family:"Lora",serif;color:var(--accent);margin-bottom:8px}
+    .modal .modal-text p{color:var(--text);text-align:justify}
+    .modal .close-btn{background:transparent;border:1px solid rgba(11,61,145,0.08);padding:8px 12px;border-radius:8px;color:var(--accent);cursor:pointer}
+
+    /* make source link wrap nicely */
+    .modal .source-link{word-break:break-all;margin-top:10px;font-size:13px;color:var(--muted)}
+
+    /* Animations: fade-up */
+    .fade-up{opacity:0;transform:translateY(12px);transition:opacity .6s ease, transform .6s cubic-bezier(.2,.9,.3,1)}
+    .in-view{opacity:1;transform:none}
+    /* click scale */
+    .clickable{transition:transform .18s ease}
+    .clickable:active{transform:scale(.98)}
+
+    /* small responsive tweaks */
+    @media (max-width:900px){
+      .article-row{flex-direction:column}
+      .article-row .media{width:100%}
+      .article-row .media img{height:220px}
+      .modal{flex-direction:column}
+      .modal .modal-img{width:100%}
+      .hero{padding:36px}
+      .hero h2{font-size:24px}
+      .landmark img{height:320px}
+      .city-card .city-img{height:180px}
+      .auth-card{width:92%}
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN / SIGNUP -->
+  <div class="auth-wrap" id="authWrap" aria-hidden="false">
+    <div class="auth-card" role="dialog" aria-labelledby="authTitle">
+      <h2 id="authTitle">Create Account</h2>
+
+      <label for="inpUser">Username</label>
+      <input id="inpUser" placeholder="ex. gmail.com" autocomplete="username" aria-label="username">
+
+      <label for="inpPass">Password</label>
+      <input id="inpPass" type="password" placeholder="password" autocomplete="current-password" aria-label="password">
+
+      <button class="primary" id="authBtn" onclick="handleAuth()">Login</button>
+
+      <div class="toggle" id="toggleAuth" onclick="toggleAuth()">No account? Sign up</div>
+      <div class="auth-hint" id="authHint"></div>
+    </div>
+  </div>
+
+  <!-- PORTAL -->
+  <div id="portal" aria-hidden="true">
+    <header class="site-header">
+      <div class="brand">
+        <div class="logo">CN</div>
+        <div>
+          <h6>Introducing China</h6>
+          <div style="font-size:13px;color:var(--muted)"></div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#home" class="navlink">Home</a>
+        <a href="#profile" class="navlink">Country Profile</a>
+        <a href="#connections" class="navlink">Global Connections</a>
+        <a href="#interactive" class="navlink">Tourist Spots</a>
+        <a href="#quiz" class="navlink">Quiz</a>
+        <a href="#references" class="navlink">References</a>
+
+      </nav>
+
+      <div class="header-right">
+        <div class="user-mini">
+          <div id="miniAvatar" class="avatar">U</div>
+          <div id="miniName" style="font-weight:600;color:var(--muted)"></div>
+        </div>
+        <button class="logout-btn" id="logoutBtn" onclick="doLogout()">Logout</button>
+      </div>
+    </header>
+
+    <main id="mainContent">
+
+      <!-- HERO / HOME -->
+      <section id="home" class="hero fade-up">
+        <h2>Beyond Borders: Legacy in Motion</h2>
+        <p>
+          “China stands as a timeless harmony of heritage and progress — a nation where ancient wisdom breathes within modern innovation. 
+          From the echoes of its dynasties to the brilliance of its digital age, China continues to inspire the world with its resilience, artistry, and vision for a boundless future.”
+        </p>
+        <div class="tagline">“Where time bends between wisdom and wonder — China stands as a living equation of heritage and innovation, proving that progress is not escape from the past, but its finest continuation.”</div>
+        <div style="margin-top:18px;">
+          <button onclick="document.getElementById('profile').scrollIntoView({behavior:'smooth'})" class="clickable"></button>
+        </div>
+      </section>
+
+      <!-- COUNTRY PROFILE -->
+      <section id="profile" class="card-section">
+        <h2 style="color:var(--accent);margin-bottom:12px">Country Profile</h2>
+
+        <!-- profile articles will be injected by JS -->
+        <div id="profileList"></div>
+      </section>
+
+      <!-- GLOBAL CONNECTIONS -->
+      <section id="connections" class="card-section">
+        <h2 style="color:var(--accent);margin-bottom:12px">Global Connections</h2>
+
+        <div id="connectionsList"></div>
+      </section>
+
+      <!-- TOURIST SPOTS -->
+      <section id="interactive" class="card-section">
+        <h2 style="color:var(--accent);margin-bottom:12px">Tourist Spots</h2>
+        <p style="color:var(--muted);margin-bottom:12px">Click any image to read a short description.</p>
+
+        <div id="landmarks"></div>
+
+        <h3 style="margin-top:18px;color:var(--accent)">Explore Major Cities</h3>
+        <div class="cities-grid" id="citiesGrid"></div>
+        <div id="cityInfoBox" aria-live="polite" style="margin-top:12px;"><em style="color:var(--muted)">Click a city to see details.</em></div>
+
+        <hr style="margin:22px 0;border:none;border-top:1px solid rgba(15,23,42,0.04)">
+
+      <!-- 🧠 Interactive Quiz Section -->
+<section id="quiz" style="padding: 40px; background-color: #fff;">
+  <h2 style="color: #236ca0; text-align: center; margin-bottom: 20px;">LET'S TAKE A QUIZ</h2>
+  <div style="text-align: justify; color: #333; font-family: Playfair Display, serif; line-height: 1.8;">
+    <p style="text-align:center; color:#1a73e8;"><strong></strong></p>
+    <p> </p>
+
+    <form id="quizForm">
+      <ol>
+        <li>
+          Which river is known as the longest river in Asia and flows across China?<br>
+          <label><input type="radio" name="q1" value="A"> A. Yellow River</label><br>
+          <label><input type="radio" name="q1" value="B"> B. Yangtze River</label><br>
+          <label><input type="radio" name="q1" value="C"> C. Mekong River</label><br>
+          <label><input type="radio" name="q1" value="D"> D. Pearl River</label>
+        </li><br>
+
+        <li>
+          Approximately how many people live in China?<br>
+          <label><input type="radio" name="q2" value="A"> A. 800 million</label><br>
+          <label><input type="radio" name="q2" value="B"> B. 1.4 billion</label><br>
+          <label><input type="radio" name="q2" value="C"> C. 2 billion</label><br>
+          <label><input type="radio" name="q2" value="D"> D. 500 million</label>
+        </li><br>
+
+        <li>
+          What is the official language of China?<br>
+          <label><input type="radio" name="q3" value="A"> A. Cantonese</label><br>
+          <label><input type="radio" name="q3" value="B"> B. English</label><br>
+          <label><input type="radio" name="q3" value="C"> C. Mandarin</label><br>
+          <label><input type="radio" name="q3" value="D"> D. Hokkien</label>
+        </li><br>
+
+        <li>
+          What type of government does China have?<br>
+          <label><input type="radio" name="q4" value="A"> A. Federal Republic</label><br>
+          <label><input type="radio" name="q4" value="B"> B. Monarchy</label><br>
+          <label><input type="radio" name="q4" value="C"> C. Single-Party Socialist State</label><br>
+          <label><input type="radio" name="q4" value="D"> D. Democracy</label>
+        </li><br>
+
+        <li>
+          Which sector is China best known for leading globally?<br>
+          <label><input type="radio" name="q5" value="A"> A. Agriculture</label><br>
+          <label><input type="radio" name="q5" value="B"> B. Tourism</label><br>
+          <label><input type="radio" name="q5" value="C"> C. Manufacturing</label><br>
+          <label><input type="radio" name="q5" value="D"> D. Education</label>
+        </li>
+      </ol>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button type="button" onclick="checkQuiz()" style="background-color:#1a73e8; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer;">Submit Answers</button>
+      </div>
+    </form>
+
+    <p id="quizResult" style="text-align:center; font-weight:bold; color:#1a73e8; margin-top:20px;"></p>
+  </div>
+</section>
+
+<!-- 💙 Script for checking the quiz -->
+<script>
+function checkQuiz() {
+  const answers = { q1: 'B', q2: 'B', q3: 'C', q4: 'C', q5: 'C' };
+  let score = 0;
+
+  for (let key in answers) {
+    const selected = document.querySelector(`input[name="${key}"]:checked`);
+    if (selected && selected.value === answers[key]) score++;
+  }
+
+  document.getElementById('quizResult').textContent = 
+    `Your score is ${score} out of 5.`;
+}
+</script>
+
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-img" id="modalImg"><img src="" alt=""></div>
+      <div class="modal-text">
+        <h3 id="modalTitle"></h3>
+        <div id="modalBody"></div>
+        <div id="modalSource" class="source-link"></div>
+        <div style="margin-top:12px">
+          <button class="close-btn" id="modalCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ===== AUTH (localStorage) ===== */
+let isSignup = false;
+const authBtn = document.getElementById('authBtn');
+const toggleAuthEl = document.getElementById('toggleAuth');
+const authTitle = document.getElementById('authTitle');
+const inpUser = document.getElementById('inpUser');
+const inpPass = document.getElementById('inpPass');
+const authWrap = document.getElementById('authWrap');
+const portal = document.getElementById('portal');
+
+(function prefillIfKnown(){
+  const last = localStorage.getItem('last_user');
+  if(last) inpUser.value = last;
+})();
+
+function toggleAuth(){
+  isSignup = !isSignup;
+  if(isSignup){
+    authTitle.textContent = 'Create Account';
+    authBtn.textContent = 'Sign up';
+    toggleAuthEl.textContent = 'Already have an account? Login';
+  } else {
+    authTitle.textContent = 'Login to Discovering China';
+    authBtn.textContent = 'Login';
+    toggleAuthEl.textContent = 'No account? Sign up';
+  }
+  inpUser.value = '';
+  inpPass.value = '';
+}
+
+function handleAuth(){
+  const u = inpUser.value.trim();
+  const p = inpPass.value;
+  if(!u || !p){ alert('Please fill in username and password.'); return; }
+
+  const key = 'user_' + u;
+  const stored = localStorage.getItem(key);
+
+  if(isSignup){
+    if(stored){ alert('An account with that username already exists. Please choose another.'); return; }
+    localStorage.setItem(key, p);
+    localStorage.setItem('last_user', u);
+    alert('Account created. You may now log in.');
+    toggleAuth();
+    return;
+  }
+
+  if(stored && stored === p){
+    localStorage.setItem('last_user', u);
+    localStorage.setItem('loggedInUser', u);
+    showPortalForUser(u);
+  } else {
+    alert('Incorrect username or password. Please try again.');
+    return;
+  }
+}
+
+function showPortalForUser(username){
+  authWrap.style.display = 'none';
+  authWrap.setAttribute('aria-hidden','true');
+  portal.style.display = 'block';
+  portal.setAttribute('aria-hidden','false');
+  document.getElementById('miniName').textContent = username;
+  const initial = username.charAt(0).toUpperCase();
+  document.getElementById('miniAvatar').textContent = initial;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function doLogout(){
+  localStorage.removeItem('loggedInUser');
+  portal.style.display = 'none';
+  portal.setAttribute('aria-hidden','true');
+  authWrap.style.display = 'flex';
+  authWrap.setAttribute('aria-hidden','false');
+  inpPass.value = '';
+}
+
+(function enforceNoAutoLogin(){
+  const sess = localStorage.getItem('loggedInUser');
+  if(sess){
+    inpUser.value = sess;
+    localStorage.removeItem('loggedInUser');
+  }
+})();
+
+/* ===== Content data ===== */
+
+/* Profile items (Geography, Population, Government, Culture, Strengths) */
+const profileItems = [
+  {
+    id: 'Geography',
+    title: 'Geography',
+    img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=60',
+    desc: 'China spans massive and varied landscapes — from high plateaus and the Himalayas to coastal plains; rivers like the Yangtze and Yellow have shaped settlement and agriculture.',
+    extra: `<p style="text-align:justify;">Modern historical geography in China originated in 1934. Facing the impact of Western academic research paradigms, Gu Jiegang and Tan Qixiang initiated the Yu-gong Society and published the semi-monthly journal <em>The Chinese Historical Geography</em>, proposing that the Chinese traditional evolution geography should be transformed into a modern academic discipline of historical geography. This was a milestone event marking the start of Chinese historical geography. Since then, Chinese historical geographers have updated their research methods and expanded their academic fields — transitioning from evolution geography to a diverse range of topics that assist national development.</p>
+    <p style="text-align:justify;">After more than 70 years, by the end of the 20th century, the field had formed a framework of subdisciplines such as historical physical geography, historical human geography, frontier history and geography, and the history of cartography. In the 21st century, Chinese historical geography strengthened its international exchanges, integrating GIS and interdisciplinary methods from geography and history. With an increasing number of young scholars and research institutions, the field continues to thrive — exemplified by the 2025 International Conference of Historical Geographers hosted by Fudan University.</p>`
+  },
+  {
+    id: 'Population',
+    title: 'Population',
+    img: 'https://images.indianexpress.com/2023/03/china-population-759.jpg',
+    desc: 'Estimated ~1.4 billion people with Mandarin as the official language and many ethnic groups; population density is highest along the eastern seaboard.',
+    extra: `<p style="text-align:justify;">With more than 1.4 billion people, China is one of the most populated areas in the world, and nearly 848 million Chinese live in cities. By 2021, there were 298 prefecture-level cities, and the urban population density reached 2,477 people per square kilometer. Most populated areas cluster in the southeastern part, while the northwest remains less dense.</p>
+    <p style="text-align:justify;">Among China’s cities, there are 19 with more than 4 million people, 42 cities with 2–4 million, 86 cities with 0.5–1 million, 42 cities with 200–500 thousand, and 9 with no less than 200 thousand residents. The top 10 most populated cities are Chongqing, Shanghai, Beijing, Chengdu, Tianjin, Guangzhou, Shenzhen, Wuhan, Harbin, and Suzhou.</p>`
+  },
+  {
+    id: 'Government',
+    title: 'Government & Politics',
+    img: 'https://ichef.bbci.co.uk/news/976/cpsprodpb/166E6/production/_100487819_gettyimages-933987160.jpg',
+    desc: 'People\'s Republic of China is a single-party state led by the Chinese Communist Party (CCP), with governance organized across central and provincial levels.',
+    extra: `<p style="text-align:justify;">China has been a socialist country since 1949, and for nearly all of that time the government has played a predominant role in the economy. In the industrial sector, the state long owned nearly all major firms, although the share of state-owned enterprises has gradually declined — with heavy industries remaining mostly under government control.</p>
+    <p style="text-align:justify;">In cities, the government has historically set prices, investment levels, wage policies, and financial frameworks. In rural areas, it managed crop production, output targets, and trade systems. Today, while the market economy has expanded, the government continues to guide economic planning and foreign trade through a socialist market structure.</p>`
+  },
+  {
+    id: 'Culture',
+    title: 'Culture',
+    img: 'https://wallpaperaccess.com/full/2632822.jpg',
+    desc: 'Rich traditions including festivals (Lunar New Year), cuisine, classical arts and philosophy have influenced East Asia for millennia.',
+    extra: `<p style="text-align:justify;">Chinese culture — one of the world’s oldest and richest — has a history spanning over 5,000 years. It is deeply rooted in philosophy, art, language, and social values that have shaped East Asia and the world. From the teachings of Confucius to the vibrant festivities of Chinese New Year, China’s cultural complexity continues to inspire scholars and global citizens.</p>
+    <p style="text-align:justify;">China’s history is steeped in philosophical traditions, particularly <strong>Confucianism</strong>, which emphasizes family, morality, and harmony — principles still vital in Chinese business and social life. Over centuries, dynasties such as the Tang, Song, and Ming advanced arts, sciences, and governance. The <strong>Silk Road</strong> spread Chinese philosophy and innovations globally, leaving lasting marks on civilization.</p>`
+  },
+  {
+    id: 'Economy',
+    title: 'Unique Features & Economy',
+    img: 'https://news.cgtn.com/news/2023-11-03/China-aims-to-build-advanced-humanoid-robots-by-2025-1oqrPxDmOCA/img/d91c7dda026c45fba1199ba0a38c9847/d91c7dda026c45fba1199ba0a38c9847.jpeg',
+    desc: 'China is a global manufacturing leader with a huge domestic market, major infrastructure projects, and rapid technological adoption.',
+    extra: `<p style="text-align:justify;">As part of its industrial transformation, China is rapidly developing <strong>AI-powered humanoid robots</strong> as a strategy to future-proof its manufacturing base amid rising labor costs and an aging population. Companies such as <em>AgiBot</em> and <em>MagicLab</em> are leading this initiative, supported by strong government funding.</p>
+    <p style="text-align:justify;">These humanoids demonstrate “embodied intelligence” — the ability to perform intricate physical tasks, interact with humans through natural language, and adapt to dynamic environments. Public-sector spending on humanoid robots surged from around $650,000 in 2023 to nearly <strong>$30 million in 2024</strong>. With prices starting just above $12,000, these robots may become a <strong>global disruptor</strong>, leveraging China’s extensive robotics supply chain.</p>
+    <p style="text-align:justify;"><a href="https://www.slashgear.com/1873594/chinese-advanced-humanoid-robots-what-can-do-explained/" target="_blank" style="color:var(--accent);text-decoration:underline;">Read more here</a>.</p>`
+  }
+];
+
+/* Connections */
+const connectionsData = [
+  {
+    id:'Economy & Trade',
+    title:'Economy & Trade',
+    img:'https://wpassets.porttechnology.org/wp-content/uploads/2020/05/25155658/iStock-821257078-1.jpg',
+    text:'China is central to global supply chains; initiatives such as the Belt & Road strengthen logistical links; major sectors include manufacturing, technology, and services. China economy in 2025 is experiencing gradual recovery, characterized by a two-speed speed trajectory where emerging sectors are expanding while traditional growth engines remain subdued. According to the ASEAN+3 Macroeconomic Research Office (AMRO), China’s GDP is projected to grow by 4.8% in 2025 and 4.4% in 2026. The recovery has been supported by fiscal policies, with private consumption contributing more than half of GDP growth in the first half of 2025, and strong exports bolstering the economy amid concerns over potential U.S. tariffs. However, domestic demand remains constrained due to a struggling real estate sector, weak income growth, and cautious consumer sentiment. AMRO highlights several risks, including financing strains on local governments, asset quality issues in smaller banks, population aging, and external uncertainties such as U.S. trade policies and geopolitical tensions. Policy recommendations include maintaining an expansionary fiscal stance, accommodative monetary policy, stronger coordination between central and local governments, and structural reforms to support long-term, high-quality growth.'
+  },
+  {
+    id:'Tourism & Culture',
+    title:'Tourism & Culture',
+    img:'https://cdn.britannica.com/82/94382-050-20CF23DB/Great-Wall-of-China-Beijing.jpg',
+    text:'China world heritage sites, cuisine and festivals are rich sources of soft power and tourism revenue.In 2025, China’s tourism and cultural sector is experiencing strong growth, driven by domestic travel, cultural festivals, and international visitors. Major holidays like National Day and Mid-Autumn Festival saw 888 million domestic trips, spending over 809 billion yuan, while campaigns with thousands of cultural events promoted regional tourism, including smaller towns and rural areas Inbound tourism is expanding thanks to visa-free policies for 74 countries, attracting millions of foreign visitors China also emphasizes cultural heritage and sustainable tourism, with initiatives showcasing traditional crafts, performances, and green development projects'
+  },
+  {
+    id:'Technology & Innovation',
+    title:'Technology & Innovation',
+    img:'https://www.thewirechina.com/wp-content/uploads/2022/11/AP22230476924066-1-scaled.jpg',
+    text:'Leading in AI, e-commerce, fintech and green energy; large tech companies and research institutions are significant global players. China is accelerating its AI and robotics capabilities through significant investments and policy support. In January 2025, the government launched an $8.2 billion National AI Industry Investment Fund, complemented by a broader $138 billion National Venture Capital Guidance Fund targeting AI-related fields like robotics and "embodied intelligence" Additionally, local governments in cities such as Hangzhou and Beijing have established their own AI investment funds to further bolster the sector China dominance in robotics is evident, with the country leading in battery supply and quantum communication advancements. The nation has also doubled its clinical biotech trials, outpacing the United States in critical technologies'
+  },
+  {
+    id:'Environment & Sustainability',
+    title:'Environment & Sustainability',
+    img:'https://energy.mit.edu/wp-content/uploads/2023/06/E_Selin_MIT-Windy-Impact-01.jpg',
+    text:'Large investments in renewables and EVs, while facing challenges of air and water pollution that require coordinated mitigation efforts. China has set ambitious goals to peak carbon emissions by 2025 and achieve carbon neutrality by 2060. The 14th Five-Year Plan outlines a 13.5% reduction in energy consumption per unit of GDP and an 18% decrease in CO₂ emissions per unit of GDP by the end of 2025 compared to 2020 levels. Projections indicate that China CO₂ emissions will peak in 2025, with total greenhouse gas emissions, including non-CO₂ gases, potentially continuing to rise slightly until 2028 under a conservative scenario.'
+  }
+];
+
+/* tourist spots (full-bleed) */
+const touristSpots = [
+  { title: 'Great Wall', img: 'https://cdn.britannica.com/89/179589-138-3EE27C94/Overview-Great-Wall-of-China.jpg', desc: 'An immense ancient fortification stretching thousands of miles with watchtowers and panoramic mountain views.' },
+  { title: 'Forbidden City', img: 'https://historytoknow.com/wp-content/uploads/2020/01/entrance-Gate-of-Divine-Might-Beijing-Forbidden.jpg', desc: 'A vast imperial palace complex in Beijing that showcases Ming and Qing dynasty architecture and court life.' },
+  { title: 'Terracotta Army', img: 'https://tse3.mm.bing.net/th/id/OIP.mCKi_dqu1WdXUm0-HQo-zgHaE8?cb=12&w=3504&h=2336&rs=1&pid=ImgDetMain&o=7&rm=3', desc: 'Thousands of life-sized clay soldiers and horses buried to guard Emperor Qin Shi Huang in the afterlife.' },
+  { title: 'Zhangjiajie', img: 'https://www.mostbeautifulspots.com/wp-content/uploads/2016/10/Zhangjiajie-National-Forest-Park-China.jpg', desc: 'A forest of towering sandstone pillars and dramatic scenery that inspired cinematic floating mountains.' },
+  { title: 'West Lake (Hangzhou)', img: 'https://wallpaperaccess.com/full/3281713.jpg', desc: 'A scenic freshwater lake famed for classical gardens, pagodas, and poetic landscapes that inspired artists for centuries.' },
+  { title: 'Summer Palace', img: 'https://imgcld.yatra.com/ytimages/image/upload/v1437457815/The_Summer_Palace.jpg', desc: 'An imperial park in Beijing with lakes, pavilions, and elaborate landscaping used by emperors for leisure.' },
+  { title: 'Chengdu Panda Base', img: 'https://res.klook.com/images/fl_lossy.progressive,q_65/c_fill,w_1295,h_720/w_80,x_15,y_15,g_south_west,l_Klook_water_br_trans_yhcmh3/activities/iqky27bjehfwhseteetw/ChengduPandaBreedingCenterandHistoricPrivateDayTour(DufusThatchedCottage,WuhouTemple).jpg', desc: 'A conservation and research center where visitors can see giant pandas up close and learn about breeding programs.' },
+  { title: 'Huangshan', img: 'https://img.locationscout.net/images/2017-02/huangshan-mountain-china_l.jpeg', desc: 'A mountain range known for dramatic granite peaks, "sea of clouds", and ancient pine trees beloved by painters and hikers.' },
+  { title: 'Yangtze River', img: 'https://cdn.mos.cms.futurecdn.net/kaDuczYYRTQVm7ko9VLuPA.jpg', desc: 'Asia’s longest river, offering scenic cruises through gorges and a glimpse into historic and modern engineering projects.' },
+  { title: 'Potala Palace', img: 'https://www.wondersoftibet.com/wp-content/uploads/2019/02/UNESCO-World-Heritage-site-Potala-Palace-in-Lhasa-1024x683.jpg', desc: 'A monumental Tibetan palace in Lhasa that served as the Dalai Lama’s winter residence and holds rich Buddhist art.' }
+];
+
+/* cities */
+const cities = [
+  {id:'beijing',name:'Beijing', img:'https://dxcdkie9wax5t.cloudfront.net/wp-content/uploads/2016/12/16034505/Beijing.jpg', info:'Capital of China; historic sites such as the Forbidden City and the Temple of Heaven.'},
+  {id:'shanghai',name:'Shanghai', img:'https://www.widest.com/wp-content/uploads/Oriental-Pearl-Tower-Shanghai-China-at-night.jpg', info:'Global financial hub; known for the Bund and its modern skyline.'},
+  {id:'xian',name:"Xi'an", img:'https://chinadigitaltimes.net/wp-content/uploads/2014/11/15659817677_091fb9fb15_z.jpg', info:'Home of the Terracotta Army and an ancient capital.'},
+  {id:'chengdu',name:'Chengdu', img:'https://cdn.getyourguide.com/img/location/59525f8b03a3e.jpeg/88.jpg', info:'Known for the Chengdu Panda Base and spicy cuisine.'},
+  {id:'suzhou',name:'Suzhou', img:'https://media.islamicity.org/wp-content/uploads/2021/03/Suzhou-China-scaled.jpg', info:'Known for its water towns and classical Chinese gardens.'},
+  {id:'kunming',name:'Kunming', img:'https://thumbs.dreamstime.com/b/ancient-illuminated-gate-city-center-kunming-china-july-arches-downtown-one-kunming%C3%A2%E2%82%AC%E2%84%A2s-icons-capital-yunnan-89027112.jpg', info:'Gateway to Yunnan province; pleasant climate.'},
+  {id:'harbin',name:'Harbin', img:'https://wherewouldyougo.com/wp-content/uploads/2017/11/Ice-and-Snow-World-Harbin-China.jpg', info:'Famous Ice Festival and Russian-influenced architecture.'},
+  {id:'sanya',name:'Sanya', img:'https://images5.alphacoders.com/108/thumb-1920-1088995.jpg', info:'Resort city in Hainan known for beaches and tourism.'}
+];
+
+/* ===== Render profile articles ===== */
+const profileList = document.getElementById('profileList');
+profileItems.forEach(item=>{
+  const row = document.createElement('article');
+  row.className = 'article-row fade-up clickable';
+  row.innerHTML = `
+    <div class="text">
+      <h3>${item.title}</h3>
+      <p>${item.desc}</p>
+      <div class="meta">${item.extra}</div>
+    </div>
+    <div class="media" role="button" tabindex="0" aria-pressed="false">
+      <img src="${item.img}" alt="${item.title}">
+    </div>
+  `;
+  // attach data-source so modal can show source
+  const mediaEl = row.querySelector('.media img');
+  mediaEl.dataset.source = item.img;
+
+  // clicking media opens modal with longer text + source
+  row.querySelector('.media').addEventListener('click', ()=> showModal({title:item.title, img:item.img, text:item.extra}));
+  row.querySelector('.media').addEventListener('keydown', e=>{ if(e.key==='Enter') showModal({title:item.title, img:item.img, text:item.extra}) });
+  profileList.appendChild(row);
+});
+
+/* ===== Render connections as article rows ===== */
+const connectionsList = document.getElementById('connectionsList');
+connectionsData.forEach(item=>{
+  const row = document.createElement('article');
+  row.className = 'article-row fade-up clickable';
+  row.innerHTML = `
+    <div class="text">
+      <h3>${item.title}</h3>
+      <p>${item.text}</p>
+    </div>
+    <div class="media" role="button" tabindex="0" aria-pressed="false">
+      <img src="${item.img}" alt="${item.title}">
+    </div>
+  `;
+  const imgEl = row.querySelector('.media img');
+  imgEl.dataset.source = item.img;
+
+  row.querySelector('.media').addEventListener('click', ()=> showModal({title:item.title, img:item.img, text:item.text}));
+  row.querySelector('.media').addEventListener('keydown', e=>{ if(e.key==='Enter') showModal({title:item.title, img:item.img, text:item.text}) });
+  connectionsList.appendChild(row);
+});
+
+/* ===== Landmarks (full width) ===== */
+const landmarksBox = document.getElementById('landmarks');
+touristSpots.forEach(spot=>{
+  const el = document.createElement('div');
+  el.className = 'landmark fade-up clickable';
+  el.innerHTML = `
+    <img src="${spot.img}" alt="${spot.title}" role="button" tabindex="0">
+    <div class="caption"><strong style="color:var(--accent)">${spot.title}</strong> — ${spot.desc}</div>
+  `;
+  const img = el.querySelector('img');
+  img.dataset.source = spot.img;
+  img.addEventListener('click', ()=> showModal({title:spot.title,img:spot.img,text:spot.desc}));
+  img.addEventListener('keydown', e=>{ if(e.key==='Enter') showModal({title:spot.title,img:spot.img,text:spot.desc}) });
+  landmarksBox.appendChild(el);
+});
+
+/* ===== Cities grid ===== */
+const citiesGrid = document.getElementById('citiesGrid');
+const cityBox = document.getElementById('cityInfoBox');
+cities.forEach(c=>{
+  const card = document.createElement('div');
+  card.className = 'city-card fade-up clickable';
+  card.innerHTML = `
+    <img class="city-img" src="${c.img}" alt="${c.name}">
+    <div class="city-body">
+      <h4>${c.name}</h4>
+      <p>${c.info}</p>
+    </div>
+  `;
+  const img = card.querySelector('.city-img');
+  img.dataset.source = c.img;
+
+  card.addEventListener('click', ()=> {
+    cityBox.innerHTML = `<h4 style="color:var(--accent)">${c.name}</h4><p style="color:var(--muted);text-align:justify">${c.info}</p>`;
+    cityBox.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  citiesGrid.appendChild(card);
+});
+
+/* ===== Modal helpers ===== */
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalImg = document.getElementById('modalImg').querySelector('img');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+const modalSource = document.getElementById('modalSource');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+function showModal({title,img,text}){
+  modalTitle.textContent = title;
+  modalImg.src = img;
+  modalImg.alt = title;
+  // render HTML (we trust content coming from our dataset)
+  modalBody.innerHTML = text;
+
+  // append a clear Source line and keep it visible
+  modalSource.innerHTML = `<strong>Source:</strong> <a href="${img}" target="_blank" style="color:var(--accent); text-decoration:underline;">${img}</a>`;
+
+  modalBackdrop.style.display = 'flex';
+  modalBackdrop.setAttribute('aria-hidden','false');
+  // small entrance animation
+  setTimeout(()=> modalBackdrop.querySelector('.modal').classList.add('in-view'), 10);
+  modalCloseBtn.focus();
+}
+function closeModal(){
+  modalBackdrop.querySelector('.modal').classList.remove('in-view');
+  modalBackdrop.style.display = 'none';
+  modalBackdrop.setAttribute('aria-hidden','true');
+  // clear modal content source so next modal starts fresh (keeps your original content unchanged)
+  // (we don't remove the dataset or original data arrays)
+}
+
+modalCloseBtn.addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', (e)=>{ if(e.target === modalBackdrop) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeModal(); });
+
+/* ===== Animations on scroll: IntersectionObserver for fade-up ===== */
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('in-view');
+  });
+},{threshold: 0.12});
+
+document.querySelectorAll('.fade-up').forEach(el=> observer.observe(el));
+
+/* add small hover scale to images for elegance */
+document.querySelectorAll('.media img, .landmark img, .city-img').forEach(img=>{
+  img.addEventListener('mouseover', ()=> img.style.transform = 'scale(1.02)');
+  img.addEventListener('mouseout', ()=> img.style.transform = 'none');
+  img.addEventListener('mousedown', ()=> img.style.transform = 'scale(.98)');
+  img.addEventListener('mouseup', ()=> img.style.transform = 'scale(1.02)');
+});
+
+/* ===== Nav highlight on scroll (simple) ===== */
+const navLinks = document.querySelectorAll('nav.main-nav a');
+navLinks.forEach(a=>{
+  a.addEventListener('click', (ev)=>{
+    ev.preventDefault();
+    const id = a.getAttribute('href').slice(1);
+    if(id) document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  });
+});
+
+window.addEventListener('scroll', ()=>{
+  let current = '';
+  document.querySelectorAll('main section').forEach(sec=>{
+    const top = sec.getBoundingClientRect().top;
+    if(top <= 140) current = sec.id;
+  });
+  navLinks.forEach(a=> a.classList.toggle('active', a.getAttribute('href') === '#'+current));
+});
+
+/* accessibility: trap focus in modal when open (basic) */
+modalBackdrop.addEventListener('keydown', e=>{
+  if(e.key==='Tab'){
+    const focusables = modalBackdrop.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    if(!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length-1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+});
+
+</script>
+<!-- 🌸 References Section -->
+<section id="references" style="padding: 40px; background-color: #fff5f8; border-top: 3px solid #ff69b4;">
+  <h2 style="color: #ff69b4; text-align: center; margin-bottom: 25px; font-family: Playfair Display, serif;">References</h2>
+  
+  <div style="
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 25px 30px;
+    text-align: justify;
+    line-height: 1.8;
+    color: #1a73e8;
+    font-family: Playfair Display, serif;
+  ">
+    <!-- ✨ Dito ilagay ang mga references -->
+    <!-- Example format below: -->
+    <p><strong>Sources:</strong> <a href="https://www.britannica.com/place/China" target="_blank">https://www.britannica.com/place/China</a></p>
+    <p><strong>Sources:</strong> <a href="https://www.nationsonline.org/oneworld/china.htm" target="_blank">https://www.nationsonline.org/oneworld/china.htm</a></p>
+    <p><strong>Sources:</strong> <a href="https://www.cia.gov/the-world-factbook/countries/china/" target="_blank">https://www.cia.gov/the-world-factbook/countries/china/</a></p>
+    <p><strong>Sources:</strong> <a href="https://www.worldatlas.com/articles/the-most-populated-cities-in-china.html" target="_blank">https://www.worldatlas.com/articles/the-most-populated-cities-in-china.html</a></p>
+    <p><strong>Sources:</strong> <a href="https://www.chinahighlights.com/travelguide/culture.htm" target="_blank">https://www.chinahighlights.com/travelguide/culture.htm</a></p>
+  </div>
+</section>
+
+</body>
+</html>
